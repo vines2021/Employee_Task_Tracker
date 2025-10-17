@@ -10,15 +10,18 @@ namespace EmployeeTaskTracker.API.Models
 
         [Required]
         public string Title { get; set; }
+
         public string Description { get; set; }
+
         public string Progress { get; set; }
 
-        [ForeignKey("Manager")]
-        public int AssignedByManagerId { get; set; }
-        public Manager AssignedByManager { get; set; }
+        [ForeignKey("AssignedByUser")]
+        public int AssignedByUserId { get; set; }
 
-        [ForeignKey("Employee")]
-        public int AssignedToEmployeeId { get; set; }
-        public Employee AssignedToEmployee { get; set; }
+        public User AssignedByUser { get; set; }
+
+        [ForeignKey("AssignedToUser")]
+        public int AssignedToUserId { get; set; }
+        public User AssignedToUser { get; set; }
     }
 }

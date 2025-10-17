@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using EmployeeTaskTracker.API.Data;
+using EmployeeTaskTracker.API.Models;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using EmployeeTaskTracker.API.Data;
-using EmployeeTaskTracker.API.Models;
 
 namespace EmployeeTaskTracker.API.Controllers
 {
@@ -23,46 +23,38 @@ namespace EmployeeTaskTracker.API.Controllers
         }
 
         [HttpPost("register")]
-public async Task<IActionResult> Register(string email, string password, string role, int? managerId = null)
-{
-    if (_context.Users.Any(u => u.Email == email))
-        return BadRequest("Email already exists.");
-
-    var user = new User { Email = email, PasswordHash = password, Role = role };
-    _context.Users.Add(user);
-    await _context.SaveChangesAsync(); // Save User first
-
-    if (role == "Manager")
-    {
-        _context.Managers.Add(new Manager { UserId = user.Id });
-    }
-    else if (role == "Employee")
-    {
-        if (managerId == null || !_context.Managers.Any(m => m.Id == managerId))
-            return BadRequest("Valid ManagerId is required for Employee.");
-
-        _context.Employees.Add(new Employee { UserId = user.Id, ManagerId = managerId.Value });
-    }
-    else
-    {
-        return BadRequest("Invalid role.");
-    }
-
-    await _context.SaveChangesAsync(); // Save Manager or Employee
-    return Ok("User registered successfully.");
-}
-
-       [HttpPost("login")]
-        public async Task<IActionResult> Login(string email, string password)
+        public async Task<IActionResult> Register(string username, string name, string password, int? managerId, string role)
         {
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
-            if (user == null || user.PasswordHash != password)
-                return Unauthorized("Invalid credentials.");
+            var existingUser = await _context.Users.FirstOrDefaultAsync(u => u.Username == username);
+            if (existingUser != null)
+                return BadRequest("Username already exists.");
+
+            var user = new User
+            {
+                Username = username,
+                Name = name,
+                Password = password,
+                ManagerId = managerId,
+                Role = role
+            };
+
+            _context.Users.Add(user);
+            await _context.SaveChangesAsync();
+
+            return Ok("User registered successfully.");
+        }
+
+        [HttpPost("login")]
+        public async Task<IActionResult> Login(string username, string password)
+        {
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Username == username && u.Password == password);
+            if (user == null)
+                return Unauthorized("Invalid username or password.");
 
             var claims = new[]
             {
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Email, user.Email),
+                new Claim(ClaimTypes.Name, user.Username),
                 new Claim(ClaimTypes.Role, user.Role)
             };
 
@@ -74,11 +66,15 @@ public async Task<IActionResult> Register(string email, string password, string 
                 audience: _configuration["Jwt:Audience"],
                 claims: claims,
                 expires: DateTime.Now.AddHours(1),
-                signingCredentials: creds
-            );
+                signingCredentials: creds);
 
-            var jwt = new JwtSecurityTokenHandler().WriteToken(token);
-            return Ok(new { token = jwt });
+            return Ok(new
+            {
+                token = new JwtSecurityTokenHandler().WriteToken(token),
+                user.Id,
+                user.Username,
+                user.Role
+            });
         }
     }
 }

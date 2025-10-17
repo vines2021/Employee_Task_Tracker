@@ -1,19 +1,25 @@
-using System.ComponentModel.DataAnnotations;
+using EmployeeTaskTracker.API.Models;
 
-namespace EmployeeTaskTracker.API.Models
+
+public class User
 {
-    public class User
-    {
-        [Key]
-        public int Id { get; set; }
+    public int Id { get; set; }
 
-        [Required]
-        public string Email { get; set; }
+    public string Username { get; set; }
 
-        [Required]
-        public string PasswordHash { get; set; }
+    public string Name { get; set; }
 
-        [Required]
-        public string Role { get; set; } // "Manager" or "Employee"
-    }
+    public string Password { get; set; }
+
+    public int? ManagerId { get; set; }
+
+    public User? Manager { get; set; }
+
+    public string Role { get; set; }
+
+    public ICollection<User>? Employees { get; set; }
+
+    public ICollection<TaskItem>? AssignedTasks { get; set; } 
+
+    public ICollection<TaskItem>? CreatedTasks { get; set; }  
 }

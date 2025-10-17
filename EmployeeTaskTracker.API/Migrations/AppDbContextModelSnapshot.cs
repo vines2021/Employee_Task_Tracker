@@ -16,53 +16,16 @@ namespace EmployeeTaskTracker.API.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "9.0.9");
 
-            modelBuilder.Entity("EmployeeTaskTracker.API.Models.Employee", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("ManagerId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ManagerId");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("Employees");
-                });
-
-            modelBuilder.Entity("EmployeeTaskTracker.API.Models.Manager", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("Managers");
-                });
-
             modelBuilder.Entity("EmployeeTaskTracker.API.Models.TaskItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("AssignedByManagerId")
+                    b.Property<int>("AssignedByUserId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("AssignedToEmployeeId")
+                    b.Property<int>("AssignedToUserId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Description")
@@ -79,24 +42,27 @@ namespace EmployeeTaskTracker.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AssignedByManagerId");
+                    b.HasIndex("AssignedByUserId");
 
-                    b.HasIndex("AssignedToEmployeeId");
+                    b.HasIndex("AssignedToUserId");
 
                     b.ToTable("TaskItems");
                 });
 
-            modelBuilder.Entity("EmployeeTaskTracker.API.Models.User", b =>
+            modelBuilder.Entity("User", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("Email")
+                    b.Property<int?>("ManagerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("PasswordHash")
+                    b.Property<string>("Password")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -104,58 +70,53 @@ namespace EmployeeTaskTracker.API.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("ManagerId");
 
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("EmployeeTaskTracker.API.Models.Employee", b =>
-                {
-                    b.HasOne("EmployeeTaskTracker.API.Models.Manager", "Manager")
-                        .WithMany()
-                        .HasForeignKey("ManagerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("EmployeeTaskTracker.API.Models.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Manager");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("EmployeeTaskTracker.API.Models.Manager", b =>
-                {
-                    b.HasOne("EmployeeTaskTracker.API.Models.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("EmployeeTaskTracker.API.Models.TaskItem", b =>
                 {
-                    b.HasOne("EmployeeTaskTracker.API.Models.Manager", "AssignedByManager")
-                        .WithMany()
-                        .HasForeignKey("AssignedByManagerId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                    b.HasOne("User", "AssignedByUser")
+                        .WithMany("CreatedTasks")
+                        .HasForeignKey("AssignedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("EmployeeTaskTracker.API.Models.Employee", "AssignedToEmployee")
-                        .WithMany()
-                        .HasForeignKey("AssignedToEmployeeId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                    b.HasOne("User", "AssignedToUser")
+                        .WithMany("AssignedTasks")
+                        .HasForeignKey("AssignedToUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("AssignedByManager");
+                    b.Navigation("AssignedByUser");
 
-                    b.Navigation("AssignedToEmployee");
+                    b.Navigation("AssignedToUser");
+                });
+
+            modelBuilder.Entity("User", b =>
+                {
+                    b.HasOne("User", "Manager")
+                        .WithMany("Employees")
+                        .HasForeignKey("ManagerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Manager");
+                });
+
+            modelBuilder.Entity("User", b =>
+                {
+                    b.Navigation("AssignedTasks");
+
+                    b.Navigation("CreatedTasks");
+
+                    b.Navigation("Employees");
                 });
 #pragma warning restore 612, 618
         }

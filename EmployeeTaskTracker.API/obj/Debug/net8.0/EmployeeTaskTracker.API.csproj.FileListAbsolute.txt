@@ -180,6 +180,7 @@ C:\Users\10834226\OneDrive - LTIMindtree\Desktop\Project\EmployeeTaskTracker.API
 C:\Users\10834226\OneDrive - LTIMindtree\Desktop\Project\EmployeeTaskTracker.API\obj\Debug\net8.0\EmployeeTaskTracker.API.csproj.CoreCompileInputs.cache
 C:\Users\10834226\OneDrive - LTIMindtree\Desktop\Project\EmployeeTaskTracker.API\obj\Debug\net8.0\EmployeeTaskTracker.API.MvcApplicationPartsAssemblyInfo.cs
 C:\Users\10834226\OneDrive - LTIMindtree\Desktop\Project\EmployeeTaskTracker.API\obj\Debug\net8.0\EmployeeTaskTracker.API.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\10834226\OneDrive - LTIMindtree\Desktop\Project\EmployeeTaskTracker.API\obj\Debug\net8.0\EmployeeTaskTracker.API.sourcelink.json
 C:\Users\10834226\OneDrive - LTIMindtree\Desktop\Project\EmployeeTaskTracker.API\obj\Debug\net8.0\staticwebassets.build.json
 C:\Users\10834226\OneDrive - LTIMindtree\Desktop\Project\EmployeeTaskTracker.API\obj\Debug\net8.0\staticwebassets.development.json
 C:\Users\10834226\OneDrive - LTIMindtree\Desktop\Project\EmployeeTaskTracker.API\obj\Debug\net8.0\staticwebassets\msbuild.EmployeeTaskTracker.API.Microsoft.AspNetCore.StaticWebAssets.props

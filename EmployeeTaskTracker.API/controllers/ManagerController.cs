@@ -1,15 +1,14 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
 using EmployeeTaskTracker.API.Data;
 using EmployeeTaskTracker.API.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace EmployeeTaskTracker.API.Controllers
 {
+    [Authorize(Policy = "ManagerPolicy")]
     [ApiController]
     [Route("api/[controller]")]
-   [Authorize(Roles = "Manager")]
     public class ManagerController : ControllerBase
     {
         private readonly AppDbContext _context;
@@ -19,29 +18,17 @@ namespace EmployeeTaskTracker.API.Controllers
             _context = context;
         }
 
+        // Assign a task to an employee
         [HttpPost("assign-task")]
-        public async Task<IActionResult> AssignTask(string title, string description, int employeeId)
+        public async Task<IActionResult> AssignTask(string title, string description, int managerId, int employeeId)
         {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
-            if (userIdClaim == null) return Unauthorized("User ID not found in token.");
-
-            int userId = int.Parse(userIdClaim.Value);
-
-            var managerId = await _context.Managers
-                .Where(m => m.UserId == userId)
-                .Select(m => m.Id)
-                .FirstOrDefaultAsync();
-
-            if (managerId == 0)
-                return Unauthorized("Manager not found.");
-
             var task = new TaskItem
             {
                 Title = title,
                 Description = description,
                 Progress = "Not Started",
-                AssignedByManagerId = managerId,
-                AssignedToEmployeeId = employeeId
+                AssignedByUserId = managerId,
+                AssignedToUserId = employeeId
             };
 
             _context.TaskItems.Add(task);
@@ -50,6 +37,7 @@ namespace EmployeeTaskTracker.API.Controllers
             return Ok("Task assigned successfully.");
         }
 
+        // Update task details
         [HttpPut("update-task/{taskId}")]
         public async Task<IActionResult> UpdateTask(int taskId, string title, string description)
         {
@@ -63,6 +51,7 @@ namespace EmployeeTaskTracker.API.Controllers
             return Ok("Task updated.");
         }
 
+        // Delete a task
         [HttpDelete("delete-task/{taskId}")]
         public async Task<IActionResult> DeleteTask(int taskId)
         {
@@ -75,25 +64,21 @@ namespace EmployeeTaskTracker.API.Controllers
             return Ok("Task deleted.");
         }
 
-        [HttpGet("my-employees")]
-        public async Task<IActionResult> GetMyEmployees()
+        // Get employees under a manager
+        [HttpGet("my-employees/{managerId}")]
+        public async Task<IActionResult> GetMyEmployees(int managerId)
         {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
-            if (userIdClaim == null) return Unauthorized("User ID not found in token.");
-
-            int userId = int.Parse(userIdClaim.Value);
-
-            var managerId = await _context.Managers
-                .Where(m => m.UserId == userId)
-                .Select(m => m.Id)
-                .FirstOrDefaultAsync();
-
-            var employees = await _context.Employees
-                .Where(e => e.ManagerId == managerId)
-                .Include(e => e.User)
+            var employees = await _context.Users
+                .Where(u => u.ManagerId == managerId)
                 .ToListAsync();
 
-            var result = employees.Select(e => new { e.Id, Email = e.User.Email });
+            var result = employees.Select(e => new
+            {
+                e.Id,
+                e.Username,
+                e.Name
+            });
+
             return Ok(result);
         }
     }

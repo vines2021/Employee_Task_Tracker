@@ -1,9 +1,8 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
 using EmployeeTaskTracker.API.Data;
 using EmployeeTaskTracker.API.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace EmployeeTaskTracker.API.Controllers
 {
@@ -19,23 +18,13 @@ namespace EmployeeTaskTracker.API.Controllers
             _context = context;
         }
 
-        [HttpGet("my-tasks")]
-        public async Task<IActionResult> GetMyTasks()
+        // Get tasks assigned to a user (employee)
+        [HttpGet("my-tasks/{userId}")]
+        public async Task<IActionResult> GetMyTasks(int userId)
         {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
-            if (userIdClaim == null) return Unauthorized("User ID not found in token.");
-
-            int userId = int.Parse(userIdClaim.Value);
-
-            var employeeId = await _context.Employees
-                .Where(e => e.UserId == userId)
-                .Select(e => e.Id)
-                .FirstOrDefaultAsync();
-
             var tasks = await _context.TaskItems
-                .Where(t => t.AssignedToEmployeeId == employeeId)
-                .Include(t => t.AssignedByManager)
-                .ThenInclude(m => m.User)
+                .Where(t => t.AssignedToUserId == userId)
+                .Include(t => t.AssignedByUser)
                 .ToListAsync();
 
             var result = tasks.Select(t => new
@@ -44,30 +33,18 @@ namespace EmployeeTaskTracker.API.Controllers
                 t.Title,
                 t.Description,
                 t.Progress,
-                AssignedBy = t.AssignedByManager.User.Email
+                AssignedBy = t.AssignedByUser.Username
             });
 
             return Ok(result);
         }
 
+        // Update progress of a task
         [HttpPut("update-progress/{taskId}")]
-        public async Task<IActionResult> UpdateProgress(int taskId, string progress)
+        public async Task<IActionResult> UpdateProgress(int taskId, [FromQuery] string progress)
         {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
-            if (userIdClaim == null) return Unauthorized("User ID not found in token.");
-
-            int userId = int.Parse(userIdClaim.Value);
-
-            var employeeId = await _context.Employees
-                .Where(e => e.UserId == userId)
-                .Select(e => e.Id)
-                .FirstOrDefaultAsync();
-
             var task = await _context.TaskItems.FindAsync(taskId);
             if (task == null) return NotFound("Task not found.");
-
-            if (task.AssignedToEmployeeId != employeeId)
-                return Unauthorized("You are not assigned to this task.");
 
             task.Progress = progress;
             await _context.SaveChangesAsync();
